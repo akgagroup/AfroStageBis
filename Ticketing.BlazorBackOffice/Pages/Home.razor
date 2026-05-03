@@ -1,0 +1,37 @@
+﻿@page "/"
+@inject BackOfficeApiClient Api
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Dashboard</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Organizer</h2>
+                <p>@(organizer?.Name ?? "No organizer loaded")</p>
+                <button class="btn btn-primary" @onclick="Load">Refresh</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Activity</h2>
+                <p>Use Events to create and publish events, then Check-in to scan tickets.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private OrganizerDto? organizer;
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        organizer = await Api.GetOrganizerAsync();
+    }
+}

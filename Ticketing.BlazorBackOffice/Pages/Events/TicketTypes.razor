@@ -1,0 +1,62 @@
+@page "/events/{EventId:guid}/ticket-types"
+@inject BackOfficeApiClient Api
+
+<PageTitle>Ticket types</PageTitle>
+
+<h1>Ticket types</h1>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <EditForm Model="model" OnValidSubmit="Create">
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <InputText class="form-control" @bind-Value="model.Name" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Price</label>
+                <InputNumber class="form-control" @bind-Value="model.Price" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Capacity</label>
+                <InputNumber class="form-control" @bind-Value="model.Capacity" />
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </EditForm>
+    </div>
+    <div class="col-md-7">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Price</th><th>Sold</th><th>Capacity</th></tr></thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Price @item.Currency</td>
+                        <td>@item.SoldQuantity</td>
+                        <td>@item.Capacity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid EventId { get; set; }
+    private TicketTypeEditModel model = new();
+    private IReadOnlyCollection<TicketTypeDto> items = [];
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Create()
+    {
+        await Api.CreateTicketTypeAsync(EventId, model);
+        model = new TicketTypeEditModel();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        items = await Api.GetTicketTypesAsync(EventId);
+    }
+}

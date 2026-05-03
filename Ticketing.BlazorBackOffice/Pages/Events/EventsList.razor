@@ -1,0 +1,72 @@
+@page "/events"
+@inject BackOfficeApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Events</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Events</h1>
+    <button class="btn btn-primary" @onclick="Create">Create event</button>
+</div>
+
+@if (organizer is null)
+{
+    <div class="alert alert-warning">Login and create an organizer through the API first.</div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in events)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.StartsAt.LocalDateTime</td>
+                    <td>@item.VenueName</td>
+                    <td>@item.Status</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary me-2" @onclick="() => Edit(item.Id)">Edit</button>
+                        <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => ManageTickets(item.Id)">Tickets</button>
+                        <button class="btn btn-sm btn-success" @onclick="() => Publish(item.Id)">Publish</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private OrganizerDto? organizer;
+    private IReadOnlyCollection<EventDto> events = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        organizer = await Api.GetOrganizerAsync();
+        if (organizer is not null)
+        {
+            events = await Api.GetEventsAsync(organizer.Id);
+        }
+    }
+
+    private void Create() => Navigation.NavigateTo("/events/new");
+    private void Edit(Guid eventId) => Navigation.NavigateTo($"/events/{eventId}");
+    private void ManageTickets(Guid eventId) => Navigation.NavigateTo($"/events/{eventId}/ticket-types");
+
+    private async Task Publish(Guid eventId)
+    {
+        await Api.PublishEventAsync(eventId);
+        if (organizer is not null)
+        {
+            events = await Api.GetEventsAsync(organizer.Id);
+        }
+    }
+}

@@ -1,0 +1,62 @@
+@page "/events/new"
+@page "/events/{EventId:guid}"
+@inject BackOfficeApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>Event</PageTitle>
+
+<h1>@(EventId is null ? "Create event" : "Edit event")</h1>
+
+<EditForm Model="model" OnValidSubmit="Save">
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="model.Name" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Starts at</label>
+            <InputDate class="form-control" @bind-Value="startsDate" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Description</label>
+            <InputTextArea class="form-control" @bind-Value="model.Description" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Venue</label>
+            <InputText class="form-control" @bind-Value="model.VenueName" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Address</label>
+            <InputText class="form-control" @bind-Value="model.VenueAddress" />
+        </div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Save</button>
+</EditForm>
+
+@code {
+    [Parameter] public Guid? EventId { get; set; }
+
+    private EventEditModel model = new();
+    private DateTime startsDate = DateTime.Today.AddDays(14);
+
+    private async Task Save()
+    {
+        var organizer = await Api.GetOrganizerAsync();
+        if (organizer is null)
+        {
+            return;
+        }
+
+        model.StartsAt = new DateTimeOffset(startsDate, TimeSpan.Zero);
+        if (EventId is null)
+        {
+            await Api.CreateEventAsync(organizer.Id, model);
+        }
+        else
+        {
+            await Api.UpdateEventAsync(EventId.Value, model);
+        }
+
+        Navigation.NavigateTo("/events");
+    }
+}

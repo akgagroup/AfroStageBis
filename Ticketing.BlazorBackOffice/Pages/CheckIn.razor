@@ -1,0 +1,28 @@
+@page "/checkin"
+@inject BackOfficeApiClient Api
+
+<PageTitle>Check-in</PageTitle>
+
+<h1>Check-in</h1>
+
+<div class="input-group mb-3">
+    <InputText class="form-control" placeholder="Paste secure QR token" @bind-Value="token" />
+    <button class="btn btn-primary" @onclick="Scan">Scan</button>
+</div>
+
+@if (message is not null)
+{
+    <div class="alert @(accepted ? "alert-success" : "alert-danger")">@message</div>
+}
+
+@code {
+    private string token = string.Empty;
+    private string? message;
+    private bool accepted;
+
+    private async Task Scan()
+    {
+        accepted = await Api.ScanAsync(token);
+        message = accepted ? "Ticket accepted." : "Ticket rejected.";
+    }
+}
